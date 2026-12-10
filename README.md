@@ -8,9 +8,9 @@ LvDong Relink 是面向 Windows QQNT 的模块化客户端接入与机器人集�
 
 项目希望降低 QQ 与 QQBridge、AstrBot、通用 OneBot、AI 服务和本机工具之间的集成成本，同时保留一条不依赖外部 OneBot 服务的自主接入路径。它不是腾讯官方产品，也不实现完整的腾讯 QQ 网络协议；自研范围是客户端接入与协议适配层。
 
-> **发行状态。** 完整 LvDong Relink v1.0 已发布为 `LvDong-Relink-v1.0-Full-win-x64.zip`，包含 Hazel native-host、Viridis 和 Ameki，根目录为 `LvDong Relink.exe` + `Hazel/` + `Viridis/` + `Ameki/`；QQBridge 本体不随包。外围预览和外围源码仍单独提供；预览不含 Hazel 运行件，不能代替完整版。Ivy Relink 私有研发线及完整研究资料永久保持私有。
+> **当前发行状态。** 当前正式版是 **LvDong Relink v1.0**，即 `LvDong-Relink-v1.0-Full-win-x64.zip`，包含 Hazel native-host 编译运行件、Viridis 和 Ameki，根目录为 `LvDong Relink.exe` + `Hazel/` + `Viridis/` + `Ameki/`；QQBridge 本体不随包。`v1.0-peripheral-preview` 是**历史外围预览**，不含 Hazel 运行件，不能代替正式版；`Peripheral-Source` 是外围源码包，也不含运行核心。Ivy Relink 私有研发线及完整研究资料永久保持私有。
 
-**快速入口：** [正式版 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) · [中文使用教程](USER-GUIDE.zh-CN.md) · [English README](README.en.md) · [功能对照](FEATURE-COMPARISON.md) · [已知问题与验证范围](KNOWN-ISSUES.md) · [更新日志](CHANGELOG.md) · [致谢](ACKNOWLEDGEMENTS.md) · [第三方许可](THIRD-PARTY-NOTICES.md) · [安全审查与发行范围](SECURITY-RELEASE-SCOPE.md)
+**快速入口：** [下载与版本说明](DOWNLOAD.md) · [正式版 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) · [问题反馈](https://github.com/chernobyledk/LvDong-Relink/issues) · [中文使用教程](USER-GUIDE.zh-CN.md) · [English README](README.en.md) · [功能对照](FEATURE-COMPARISON.md) · [已知问题与验证范围](KNOWN-ISSUES.md) · [更新日志](CHANGELOG.md) · [致谢](ACKNOWLEDGEMENTS.md) · [第三方许可](THIRD-PARTY-NOTICES.md) · [安全审查与发行范围](SECURITY-RELEASE-SCOPE.md)
 
 ## 项目定位
 
@@ -27,7 +27,7 @@ LvDong Relink 由三个边界清晰的模块组成：
 - **不是腾讯官方项目**，与腾讯不存在隶属、授权或背书关系。
 - **不是 SnowLuma 的 Fork、改名分支、简单封装或直接移植。** 当前工程和发行包没有包含 SnowLuma 源码、二进制或运行依赖。SnowLuma 的公开成果是早期最重要的技术研究参考之一；技术路线研究、接口对照与代码复用是不同层面的事情，详见[技术渊源](#技术渊源与相关项目)。
 - **不是完整的 QQ 网络协议实现。** QQ 网络通信由官方 QQNT 客户端负责；Relink 自研的是客户端接入、会话适配和对外协议层。
-- **不是一个只负责转发 OneBot 的外壳。** 完整 LvDong 候选有自己的 native-host 接入路径；OneBot、QQBridge 和 AstrBot 是可选的生态兼容入口，不是核心的前置替代。
+- **不是一个只负责转发 OneBot 的外壳。** 当前完整正式版有自己的 native-host 接入路径；OneBot、QQBridge 和 AstrBot 是可选的生态兼容入口，不是核心的前置替代。
 
 ## 技术架构
 
@@ -89,10 +89,11 @@ Ameki    单窗口桌面工作台（WinForms + WebView2）
 - 托盘运行、暂停自动化、完全退出三个独立操作。
 - 安全边界：仅监听本机回环地址；随机生成桌面/桥接凭据；分离角色；拒绝浏览器 Origin 和非本地 Host；命令管理员策略只接受桌面凭据；内嵌控制台限制来源并按当前账号选择实例。
 
-## 版本、公开包与完整正式版
+## 当前正式版、历史预览与外围源码
 
-| 能力 | 完整正式版（v1.0） | 外围预览 ZIP | 外围源码 ZIP |
+| 能力 | 当前正式版（v1.0） | 历史外围预览（v1.0-peripheral-preview） | 外围源码 ZIP |
 | --- | --- | --- | --- |
+| 版本状态 | 当前稳定版 | 历史材料，只读保留，不再更新 | 源码参考，不是可运行产品 |
 | Hazel native-host 完整运行件 | 有 | **无**（只有组件说明） | **无**（只有说明/构建边界） |
 | 正常模式 QQ 账号托管与收发 | 有，已完成三条授权真实文字测试 | 不可用 | 不可用 |
 | 多账号 UI、会话/白名单/队列界面 | 有 | 有界面和演示 | 有源码 |
@@ -100,10 +101,10 @@ Ameki    单窗口桌面工作台（WinForms + WebView2）
 | AI 直连、Effort、角色资料 | 有 | 可查看/配置，无正常 QQ 会话 | 有源码 |
 | 老年备用模式（UIA） | 有入口；完整真机矩阵待验收 | 有入口；受客户端条件限制 | 有源码 |
 | 诊断、日志、导出 | 有 | 有演示/只读入口 | 有源码 |
-| 公开源码 | 核心闭源，外围 MIT | 预览包内的外围文件 | 外围 MIT |
-| 公开软件包 | `LvDong-Relink-v1.0-Full-win-x64.zip`（完整正式版） | `LvDong-Relink-v1.0-Peripheral-Preview-win-x64.zip` | `LvDong-Relink-v1.0-Peripheral-Source.zip` |
+| 公开源码 | Hazel 闭源；Viridis、Ameki 外围自研源码 MIT | 外围文件；不含 Hazel | Viridis、Ameki 外围自研源码 MIT |
+| 公开软件包 | `LvDong-Relink-v1.0-Full-win-x64.zip`（当前正式版） | `LvDong-Relink-v1.0-Peripheral-Preview-win-x64.zip`（历史） | `LvDong-Relink-v1.0-Peripheral-Source.zip` |
 
-完整正式版已作为 v1.0 Release 发布，包含 Hazel 运行件、Viridis 和 Ameki；外围预览和源码 ZIP 仍单独提供，但不能替代完整正式版。QQBridge 本体不随任何包发行。
+当前正式版为 v1.0 Full；旧外围预览只作为历史材料保留在 `v1.0-peripheral-preview`，不随 v1.0 上传；外围源码 ZIP 仅供审阅/构建，不含 Hazel 运行件。QQBridge 本体不随任何包发行。
 
 ## 截图与演示
 
@@ -155,14 +156,26 @@ Ameki    单窗口桌面工作台（WinForms + WebView2）
 
 具体验证来源和逐项待验收内容见[已知问题与验证范围](KNOWN-ISSUES.md)。已连接、动作已受理、对端已收到是不同层级的结果；发送结果未知时先核对对端，不要自动重试。
 
+## 验证边界
+
+请把以下三类结论分开看：
+
+- **文件完整性验证**：SHA-256、ZIP CRC、解包后的目录和文件数量，只能证明下载文件完整、可解压，不等于程序可运行、功能正常或账号可用。
+- **人工功能测试**：项目负责人真实环境测试、三条授权 Hazel native-host 普通文字测试，以及 UI/安全/模拟回归，只覆盖当时环境、账号和操作步骤，不等于长期稳定性。
+- **长期稳定性测试**：目前尚未充分完成；180 秒 Mock 短时运行和合成回归不是长期稳定性测试，也不能替代多账号、长时间、真实媒体/卡片、真实重连等验收。
+
 ## 获取、构建与许可
 
-- **外围预览软件**：`LvDong-Relink-v1.0-Peripheral-Preview-win-x64.zip`，包含桌面、外围配置/诊断和 demo；不含 Hazel 运行件。
+- **当前正式版**：从 [v1.0 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) 下载 `LvDong-Relink-v1.0-Full-win-x64.zip`。下载与校验步骤见[下载与版本说明](DOWNLOAD.md)。
+- **历史外围预览**：`LvDong-Relink-v1.0-Peripheral-Preview-win-x64.zip` 只保留在 [v1.0-peripheral-preview](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0-peripheral-preview)，不含 Hazel 运行件，仅作历史材料。
 - **外围源码**：`LvDong-Relink-v1.0-Peripheral-Source.zip`，MIT；不包含 Hazel 核心源码、私有载荷、密钥和第三方桥本体。
-- **完整正式版**：从 [v1.0 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) 下载 `LvDong-Relink-v1.0-Full-win-x64.zip`。
 - 构建说明：[BUILD.md](BUILD.md)。第三方许可见[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
-外围自研代码采用 MIT；MIT 不覆盖 Hazel 专有核心、第三方组件或品牌素材。Hazel 以编译运行件形式发布，源码、载荷生成材料和私有研究保持私有。
+**许可边界：** Hazel 核心是闭源编译组件，MIT 不覆盖其源码、载荷生成材料或品牌素材；**Viridis、Ameki 外围自研源码采用 MIT 许可证开放**。Hazel 只以编译运行件形式发布，源码、载荷生成材料和私有研究保持私有。
+
+## 问题反馈
+
+本项目**不开设官方群聊**。问题、缺陷和建议请通过 [GitHub Issues](https://github.com/chernobyledk/LvDong-Relink/issues) 提交，并附上版本、Windows 版本、复现步骤和脱敏诊断摘要。不要公开真实账号、群号、聊天原文、API Key、Token 或未脱敏截图。
 
 ## 致谢
 

@@ -9,7 +9,7 @@
 | 自研 Viridis / Ameki 外围源码 | `Viridis` 下自研业务/协议/配置代码和 `Ameki` 下自研界面、设置、诊断代码，在有权公开的范围内采用 [MIT](LICENSE)。 |
 | Hazel native-host 核心 | 启动器、C++ 引导 DLL、受保护载荷、密钥材料和私有生成脚本为闭源专有组件；MIT 不覆盖。完整正式版仅以编译运行件形式随包发布，核心源码和载荷生成材料不公开。 |
 | 完整正式版 ZIP | 包含 `LvDong Relink.exe`、Hazel 编译运行件、Viridis 和 Ameki；按项目所有者确认的正式候选原样打包，不重新编译。 |
-| 外围预览 ZIP | 包含 Ameki、Viridis 和演示/配置/诊断入口；`Hazel` 只有组件说明，不含核心运行件。 |
+| 历史外围预览 ZIP | 仅作为 `v1.0-peripheral-preview` 的历史材料保留；包含 Ameki、Viridis 和演示/配置/诊断入口；`Hazel` 只有组件说明，不含核心运行件。 |
 | 外围源码 ZIP | 只包含有权公开的外围源码、测试和构建说明；不含 Hazel 核心源码、载荷、密钥、私有历史或第三方桥本体。 |
 | 品牌素材 | 标志以项目所有者提供的 SVG 为基础制作；ICO/PNG 为适配产物。品牌素材不自动适用 MIT。 |
 
@@ -52,4 +52,4 @@
 
 - 公开包不包含 Hazel 核心源码、受保护载荷、私钥/密钥材料、真实账号配置、聊天数据或未授权第三方桥本体。
 - Hazel 与完整版发行范围见[安全审查与发行范围](SECURITY-RELEASE-SCOPE.md)；外围 MIT 不覆盖 Hazel。完整正式版只含 Hazel 编译运行件，不含其源码或载荷生成材料。
-- 外部软件的用户配置、令牌和账号由用户自行保管；不要提交到公开仓库或 issue。
+- 外部软件的用户配置、令牌和账号由用户自行保管；不要提交到公开仓库或 issue。问题与建议请通过 [GitHub Issues](https://github.com/chernobyledk/LvDong-Relink/issues) 反馈，本项目不开设官方群聊。

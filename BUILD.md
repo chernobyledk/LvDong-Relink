@@ -1,6 +1,6 @@
 # 构建与源码说明
 
-公开源码用于构建 **外围预览**，不包含 Hazel 核心源码或运行载荷。完整 Hazel 核心的构建和密钥材料保留在 Ivy 私有研发线，不属于公开构建流程。
+公开源码用于构建 **外围预览/外围源码包**，不包含 Hazel 核心源码或运行载荷。完整 Hazel 核心的构建和密钥材料保留在 Ivy 私有研发线，不属于公开构建流程。
 
 ## 环境
 
@@ -17,7 +17,7 @@
 - 将 WebView2 SDK 的 `lib/net462` 下 Core/WinForms DLL，以及 `runtimes/win-x64/native` 的 Loader DLL 放入同一目录。SDK 许可和声明保留在源码。
 - 内嵌控制台运行需要 WebView2 Evergreen Runtime；Qt/QQ 客户端等第三方程序需用户另行安装。
 
-## 构建外围预览
+## 构建外围预览/源码包
 
 ```powershell
 & .\Ameki\build\New-DesktopPreview.ps1 `
@@ -48,7 +48,7 @@ node --test .\Viridis\tests\bridge-auth.test.mjs `
 
 ## 完整正式版
 
-完整 Hazel 核心需要私有的启动器、引导 DLL、受保护载荷和历史构建材料。完整正式版按项目所有者确认的桌面正式候选原样打包为 `LvDong-Relink-v1.0-Full-win-x64.zip`，不从公开源码重新构建，也不在公开仓库提供核心源码。公开源码 ZIP 只构建外围预览；不要用预览构建脚本声称已经构建完整核心。
+完整 Hazel 核心需要私有的启动器、引导 DLL、受保护载荷和历史构建材料。完整正式版按项目所有者确认的桌面正式候选原样打包为 `LvDong-Relink-v1.0-Full-win-x64.zip`，不从公开源码重新构建，也不在公开仓库提供核心源码。公开源码 ZIP 只构建外围包（预览/源码功能），不要用外围构建脚本声称已经构建完整核心。
 
 ## 发布核对
 

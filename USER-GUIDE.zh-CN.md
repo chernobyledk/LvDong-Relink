@@ -4,13 +4,13 @@
 
 ## 0. 先分清三个版本
 
-| 版本 | 能否正常 QQ 收发 | 用途 |
-| --- | --- | --- |
-| **完整正式版 `LvDong-Relink-v1.0-Full-win-x64.zip`** | 可以；需官方 QQ 客户端和授权账号 | 项目负责人真实环境测试及三条授权普通文字测试使用此版本；已作为 [v1.0 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) 公开发布。 |
-| **外围预览软件 ZIP** | 不可以；`Hazel` 只有组件说明 | 验证桌面、配置、诊断和 demo；不是完整产品。 |
-| **外围源码 ZIP** | 不可以；只有外围源码 | 用于审阅、构建和学习；不包含 Hazel 核心源码或运行载荷。 |
+| 版本 | 当前状态 | 能否正常 QQ 收发 | 用途 |
+| --- | --- | --- | --- |
+| **当前正式版 `LvDong-Relink-v1.0-Full-win-x64.zip`** | 当前稳定版 | 可以；需官方 QQ 客户端和授权账号 | 项目负责人真实环境测试及三条授权普通文字测试使用此版本；已作为 [v1.0 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) 公开发布。 |
+| **历史外围预览 `LvDong-Relink-v1.0-Peripheral-Preview-win-x64.zip`** | 历史版本（`v1.0-peripheral-preview`） | 不可以；`Hazel` 只有组件说明 | 只用于查看旧界面、配置、诊断和 demo；不是当前完整产品，不随 v1.0 更新。 |
+| **外围源码 `LvDong-Relink-v1.0-Peripheral-Source.zip`** | 源码参考 | 不可以；只有外围源码 | 用于审阅、构建和学习；不包含 Hazel 核心源码或运行载荷。 |
 
-如果你拿到的是文件名带 `Peripheral-Preview` 的包，第 2、3、4、5、6 节中涉及真实 QQ 会话、自动回复和外部桥闭环的步骤不会完整可用；可以开启开发者区的模拟演示查看界面。需要正常 QQ 收发时，请下载 `LvDong-Relink-v1.0-Full-win-x64.zip`，详见[功能对照](FEATURE-COMPARISON.md)和[已知限制](KNOWN-ISSUES.md)。
+如果你拿到的是文件名带 `Peripheral-Preview` 的包，说明它是**历史外围预览**：第 2、3、4、5、6 节中涉及真实 QQ 会话、自动回复和外部桥闭环的步骤不会完整可用；可以开启开发者区的模拟演示查看界面。需要正常 QQ 收发时，请下载当前正式版 `LvDong-Relink-v1.0-Full-win-x64.zip`；下载步骤见[下载与版本说明](DOWNLOAD.md)、[功能对照](FEATURE-COMPARISON.md)和[已知问题](KNOWN-ISSUES.md)。
 
 ## 1. 软件介绍与架构
 
@@ -24,6 +24,8 @@ QQNT 客户端 → Hazel（接入/会话）→ Viridis（规则/队列/后端）
 - **Viridis**：每个账号独立的管理器。负责白名单、发送队列、去重、停止回执、本地命令、AI、QQBridge/AstrBot/OneBot 和诊断。
 - **Ameki**：桌面工作台。账号中心、会话、外部连接、AI、角色、老年备用模式和开发者工具都在一个窗口里。
 
+**许可边界：** Hazel 核心闭源；**Viridis、Ameki 外围自研源码采用 MIT 许可证开放**。MIT 不覆盖 Hazel、第三方组件、QQ/QQNT 商标或品牌素材。
+
 它不是腾讯官方产品，也不是 SnowLuma 的 Fork 或简单封装；技术参考、独立实现和第三方组件的边界见 [README](README.md#技术渊源与相关项目)。
 
 ## 2. 系统要求与运行环境
@@ -33,7 +35,7 @@ QQNT 客户端 → Hazel（接入/会话）→ Viridis（规则/队列/后端）
 | 操作系统 | Windows 10/11 x64；建议完整解压到有写权限的本地目录，不要从 ZIP 预览窗口直接运行。 |
 | 官方 QQ | 使用腾讯官方 QQNT 客户端；完整正式版需要用户自行安装并登录。客户端版本、账号和权限由用户负责。 |
 | .NET | .NET Framework 4.8（Windows 系统组件，不随包）。 |
-| Node.js | 完整正式版和外围预览包内都带便携 Node.js 26.13.0；不需另装。 |
+| Node.js | 当前正式版包内带便携 Node.js 26.13.0；不需另装。 |
 | WebView2 | SDK DLL/加载器随包；内嵌第三方控制台需要 WebView2 Evergreen Runtime。 |
 | 外部软件 | QQBridge、AstrBot、Codex、Claude Code、DSH 等均单独安装，按各自文档和许可使用。 |
 | QQ 兼容性 | 已验证范围以 [KNOWN-ISSUES](KNOWN-ISSUES.md) 为准；不要假设所有 QQ 版本和所有系统状态都兼容。 |
@@ -42,7 +44,7 @@ QQNT 客户端 → Hazel（接入/会话）→ Viridis（规则/队列/后端）
 
 ## 3. 下载、解压与首次启动
 
-1. 从 [v1.0 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) 下载 `LvDong-Relink-v1.0-Full-win-x64.zip`，先校验 SHA-256（见 Release 的 `SHA256SUMS.txt`）。
+1. 从 [v1.0 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) 下载 `LvDong-Relink-v1.0-Full-win-x64.zip`，先校验 SHA-256（见 Release 的 `SHA256SUMS.txt`）；下载与版本选择也见[下载与版本说明](DOWNLOAD.md)。
 2. 解压到新目录。根目录应包含：
    - `LvDong Relink.exe`
    - `Hazel/`
@@ -182,7 +184,7 @@ QQBridge 是外部桥接软件，本体**不随 LvDong Relink 发行**。本教�
 
 ## 12. 常见问题与兼容性
 
-**启动提示缺少 Hazel 或组件缺失。** 你可能拿到外围预览包；预览没有 Hazel 运行件，不能正常 QQ 托管。完整正式版应包含 `Hazel/bin/relink-launch.exe` 和 `relink-bootstrap.dll`。重新完整解压，不要只复制 EXE。
+**启动提示缺少 Hazel 或组件缺失。** 你可能拿到历史外围预览包；预览没有 Hazel 运行件，不能正常 QQ 托管。当前正式版应包含 `Hazel/bin/relink-launch.exe` 和 `relink-bootstrap.dll`。重新完整解压，不要只复制 EXE。
 
 **账号启动失败或提示已有登录实例。** 同一账号已有 QQ 实例时，先正常退出该实例，再启动托管；不要用强制结束其他账号实例来“清理”。核对 `QQ.exe` 路径和账号。
 
@@ -226,17 +228,22 @@ QQBridge 是外部桥接软件，本体**不随 LvDong Relink 发行**。本教�
 - 只从官方/上游渠道下载 QQ、QQBridge、AstrBot 和模型工具。
 - 本项目不承诺绝对稳定、所有版本兼容或账号绝对安全；请自行评估平台条款和账号风险。
 
-## 14. 验证范围与帮助
+## 14. 验证范围、下载与帮助
 
-当前公开资料中的“已验证”只指[KNOWN-ISSUES](KNOWN-ISSUES.md)记录的范围：
+### 三类验证不要混为一谈
 
-- 项目负责人确认的真实环境人工测试。
-- 三条授权 Hazel native-host 普通文字发送及对端事件确认。
-- 安全、鉴权、权限、配置和模拟回归。
-- 桌面 UI、demo、录屏和脱敏检查。
+- **文件完整性验证**：`SHA256SUMS.txt`、ZIP CRC、解包后的目录和文件数量，只能证明文件完整、可解压，不等于程序可运行或功能正常。
+- **人工功能测试**：项目负责人真实环境测试、三条授权 Hazel native-host 普通文字发送及对端事件确认、UI/安全/模拟回归和脱敏检查；只覆盖当时环境、账号和步骤。
+- **长期稳定性测试**：尚未充分完成；180 秒 Mock 短时运行不是长期稳定性测试，也不覆盖大规模账号、真实媒体/卡片、真实重连和不同 QQ 版本。
 
-以下仍需单独验收：长期稳定性、大规模兼容性、真实媒体/卡片全矩阵、真实重连和停止恢复、第三方桥完整登录与自动回复、模型真实业务回传、不同 QQ 版本。
+以下仍需单独验收：长期稳定性、大规模兼容性、真实媒体/卡片全矩阵、真实重连和停止恢复、第三方桥完整登录与自动回复、模型真实业务回传、不同 QQ 版本。逐项范围见[已知问题与验证范围](KNOWN-ISSUES.md)。
 
-遇到问题请提供：QQ/LvDong 版本、Windows 版本、操作步骤、错误发生环节、脱敏诊断摘要；不要提供真实账号、群号、密钥、聊天原文或未脱敏截图。
+### 下载与版本
 
-[返回 README](README.md) · [已知限制](KNOWN-ISSUES.md) · [更新日志](CHANGELOG.md) · [安全审查](SECURITY-RELEASE-SCOPE.md)
+当前正式版是 `v1.0` 的 `LvDong-Relink-v1.0-Full-win-x64.zip`；旧外围预览是历史版本，只保留在 `v1.0-peripheral-preview`。选择、校验和解压步骤见[下载与版本说明](DOWNLOAD.md)。
+
+### 问题反馈
+
+本项目**不开设官方群聊**。问题、缺陷和建议请通过 [GitHub Issues](https://github.com/chernobyledk/LvDong-Relink/issues) 提交。请提供：QQ/LvDong 版本、Windows 版本、操作步骤、错误发生环节、脱敏诊断摘要；不要提供真实账号、群号、密钥、聊天原文或未脱敏截图。
+
+[返回 README](README.md) · [已知问题](KNOWN-ISSUES.md) · [更新日志](CHANGELOG.md) · [安全审查](SECURITY-RELEASE-SCOPE.md)
