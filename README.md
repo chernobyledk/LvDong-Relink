@@ -8,7 +8,7 @@ LvDong Relink 是面向 Windows QQNT 的模块化客户端接入与机器人集�
 
 项目希望降低 QQ 与 QQBridge、AstrBot、通用 OneBot、AI 服务和本机工具之间的集成成本，同时保留一条不依赖外部 OneBot 服务的自主接入路径。它不是腾讯官方产品，也不实现完整的腾讯 QQ 网络协议；自研范围是客户端接入与协议适配层。
 
-> **公开资料范围。** 当前 GitHub / 发行资料包含 **外围预览软件 ZIP** 和 **外围源码 ZIP**。预览不包含原 Hazel 编译运行件，无法使用正常模式的 QQ 原生账号托管与收发。完整 Hazel 核心只保存在本机正式候选中，当前不随公开资料发行；完整候选是否公开，需另行确认第三方客户端接入的授权范围。不要把预览、早期候选或 OneBot 实验版当成完整产品。
+> **当前发行范围。** 当前公开包仅含外围预览和外围源码；预览不含 Hazel 运行件，不能替代完整正式版。完整正式版及 Hazel 运行件尚未公开发行。第三方客户端授权事项集中见[安全审查与发行范围](SECURITY-RELEASE-SCOPE.md)。不要把预览、早期候选或 OneBot 实验版当成完整产品。
 
 **快速入口：** [中文使用教程](USER-GUIDE.zh-CN.md) · [English README](README.en.md) · [功能对照](FEATURE-COMPARISON.md) · [已知问题与验证范围](KNOWN-ISSUES.md) · [更新日志](CHANGELOG.md) · [致谢](ACKNOWLEDGEMENTS.md) · [第三方许可](THIRD-PARTY-NOTICES.md) · [安全审查与发行范围](SECURITY-RELEASE-SCOPE.md)
 
@@ -101,9 +101,9 @@ Ameki    单窗口桌面工作台（WinForms + WebView2）
 | 老年备用模式（UIA） | 有入口；完整真机矩阵待验收 | 有入口；受客户端条件限制 | 有源码 |
 | 诊断、日志、导出 | 有 | 有演示/只读入口 | 有源码 |
 | 公开源码 | 核心闭源，外围 MIT | 预览包内的外围文件 | 外围 MIT |
-| 公开软件包 | **不随公开资料发行** | `LvDong-Relink-v1.0-Peripheral-Preview-win-x64.zip` | `LvDong-Relink-v1.0-Peripheral-Source.zip` |
+| 公开软件包 | **尚未公开发行**（完整版本地保留） | `LvDong-Relink-v1.0-Peripheral-Preview-win-x64.zip` | `LvDong-Relink-v1.0-Peripheral-Source.zip` |
 
-完整本地候选单独保存在项目所有者处，包含 Hazel 运行件并经过负责人人工测试及三条授权真实文字测试；它不混入公开资料，也不等于第三方客户端接入已获公开发行许可。外围预览和源码 ZIP 不能替代完整候选。
+完整正式版尚未作为公开包发布；外围预览和源码 ZIP 不能替代完整版。当前状态与授权范围见[安全审查与发行范围](SECURITY-RELEASE-SCOPE.md)。
 
 ## 截图与演示
 
@@ -159,10 +159,10 @@ Ameki    单窗口桌面工作台（WinForms + WebView2）
 
 - **外围预览软件**：`LvDong-Relink-v1.0-Peripheral-Preview-win-x64.zip`，包含桌面、外围配置/诊断和 demo；不含 Hazel 运行件。
 - **外围源码**：`LvDong-Relink-v1.0-Peripheral-Source.zip`，MIT；不包含 Hazel 核心源码、私有载荷、密钥和第三方桥本体。
-- **完整本地候选**：单独保存在桌面 `LvDong Relink v1.0 正式候选`，不随公开资料发行。
+- **完整正式版**：仅项目所有者本地保留；当前未公开发行。
 - 构建说明：[BUILD.md](BUILD.md)。第三方许可见[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
-外围自研代码采用 MIT；MIT 不覆盖 Hazel 专有核心、第三方组件或品牌素材。完整 Hazel 的公开再分发仍需确认第三方客户端接入的授权范围。
+外围自研代码采用 MIT；MIT 不覆盖 Hazel 专有核心、第三方组件或品牌素材。完整版发行范围见[安全审查与发行范围](SECURITY-RELEASE-SCOPE.md)。
 
 ## 致谢
 

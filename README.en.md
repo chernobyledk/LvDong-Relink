@@ -6,7 +6,7 @@ LvDong Relink is a modular Windows QQNT client-integration and bot ecosystem fra
 
 It is an independent third-party project, not affiliated with Tencent. It is not a SnowLuma fork, rebranded branch, thin wrapper or direct port; SnowLuma was an important early technical reference. The project implements client integration and protocol adaptation, not the complete Tencent QQ network protocol.
 
-> **Public artifacts:** the repository/release materials contain a **peripheral preview** and **peripheral source**. The preview does not include the compiled Hazel native-host runtime, so normal QQ account hosting is unavailable. The complete local candidate is kept separately and is not part of the public download. Public distribution of the complete core still requires confirmation of third-party client integration rights.
+> **Current release scope:** only the peripheral preview and peripheral source are public. The complete release and Hazel runtime are not yet published. Authorization scope and current status are centralized in [Security and release scope](SECURITY-RELEASE-SCOPE.md). The preview cannot substitute for the complete release.
 
 ## Architecture
 
