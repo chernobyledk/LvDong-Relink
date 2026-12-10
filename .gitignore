@@ -1,0 +1,14 @@
+.env
+.env.*
+*.exe
+*.dll
+*.pdb
+*.zip
+*.nupkg
+*.dpapi
+*.log
+node_modules/
+Ameki/obj/
+Viridis/runtime/
+Hazel/bin/
+dist/

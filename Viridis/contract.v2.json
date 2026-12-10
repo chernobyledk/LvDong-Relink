@@ -1,0 +1,717 @@
+{
+  "protocol": 2,
+  "featureVersion": 10,
+  "name": "relink-kernel-peripheral",
+  "updatedAt": "2026-12-09T22:55:00+09:00",
+  "transport": {
+    "kernelToPeripheral": "named-pipe-jsonl",
+    "peripheralToClient": "Native OneBot forward WebSocket or HTTP on IPv4 loopback; browser Origin is not accepted",
+    "reverseOneBot": "OneBot v11 reverse WebSocket, Universal role, IPv4 loopback to a configured local AstrBot /ws endpoint",
+    "encoding": "utf-8",
+    "clientRoles": {
+      "desktop": "Bearer wsToken; policy changes, local image picker, task cancellation, diagnostics",
+      "bridge": "distinct bridgeToken; WS Bearer or access_token query for local SDK compatibility, HTTP Bearer; cannot edit account policy"
+    }
+  },
+  "identity": {
+    "account": "canonical QQ UIN string",
+    "selfId": "numeric account in OneBot events",
+    "pid": "QQ account-instance PID",
+    "bornMs": "process creation time (Unix ms)",
+    "generation": "session generation UUID; all actions/events/stops are generation-scoped",
+    "selfUid": "u_... native UID, verified against account"
+  },
+  "frames": {
+    "hello": {
+      "direction": "kernel->peripheral",
+      "fields": [
+        "type",
+        "token",
+        "pid",
+        "protocol",
+        "capabilities"
+      ]
+    },
+    "text-ready": {
+      "direction": "kernel->peripheral",
+      "required": [
+        "pid",
+        "bornMs",
+        "selfId",
+        "generation",
+        "initialized",
+        "accountVerified",
+        "listenerRegistered",
+        "canReceive",
+        "canSend"
+      ],
+      "gate": "all five evidence booleans must be true"
+    },
+    "health": {
+      "direction": "kernel->peripheral",
+      "note": "periodic verified status; missing beyond healthTimeoutMs invalidates the generation"
+    },
+    "text-failed": {
+      "direction": "kernel->peripheral",
+      "required": [
+        "pid",
+        "bornMs",
+        "selfId",
+        "generation",
+        "reason"
+      ],
+      "note": "peripheral must fence the generation"
+    },
+    "event": {
+      "direction": "kernel->peripheral",
+      "required": [
+        "pid",
+        "bornMs",
+        "selfId",
+        "generation",
+        "event"
+      ]
+    },
+    "action": {
+      "direction": "peripheral->kernel",
+      "required": [
+        "type",
+        "id",
+        "request"
+      ],
+      "idPattern": "^[a-f0-9]{32}$"
+    },
+    "action_result": {
+      "direction": "kernel->peripheral",
+      "required": [
+        "id",
+        "generation",
+        "response"
+      ]
+    },
+    "stop": {
+      "direction": "peripheral->kernel",
+      "required": [
+        "type",
+        "stopId",
+        "generation"
+      ]
+    },
+    "stopped": {
+      "direction": "kernel->peripheral",
+      "required": [
+        "type",
+        "stopId",
+        "pid",
+        "bornMs",
+        "selfId",
+        "generation",
+        "complete"
+      ],
+      "completeTrueRequires": [
+        "listenerWithdrawn",
+        "workDrained",
+        "resourcesReturned"
+      ],
+      "note": "successful receipt is flushed before the bridge releases the pipe"
+    },
+    "task": {
+      "direction": "peripheral->client",
+      "fields": [
+        "type",
+        "account",
+        "task"
+      ],
+      "note": "task state change broadcast; task carries id/account/generation/chatType/target/requestId/state/retcode"
+    }
+  },
+  "actions": {
+    "get_status": {
+      "params": {},
+      "successData": {
+        "online": "boolean",
+        "good": "boolean"
+      }
+    },
+    "get_login_info": {
+      "params": {},
+      "successData": {
+        "user_id": "number",
+        "nickname": "string"
+      }
+    },
+    "get_capabilities": {
+      "params": {},
+      "successData": {
+        "protocol": "number",
+        "capabilities": "Capabilities",
+        "account": "string",
+        "ready": "boolean",
+        "sendEnabled": "boolean (configuration policy, separate from kernel capability)",
+        "groupSendEnabled": "boolean",
+        "featureVersion": "10",
+        "generation": "current native generation or null",
+        "bridge": "media and conversationReplies flags"
+      },
+      "note": "available before ready"
+    },
+    "send_private_msg": {
+      "params": {
+        "user_id": "canonical UIN string or number",
+        "message": "array of text/reply/face/mface/image segments (v0.3; v0.2 text subset remains valid)",
+        "echo": "string 1..128, idempotency key within the generation"
+      },
+      "successDataGeneral": {
+        "message_id": "string",
+        "accepted": true,
+        "confirmed": true
+      },
+      "successDataPeerTest": {
+        "message_id": "string"
+      },
+      "unknownDataGeneral": {
+        "accepted": "boolean",
+        "confirmed": false
+      },
+      "notes": [
+        "general mode resolves UIN to UID and verifies the friend relationship",
+        "same echo executes at most once; same text with a new echo is a new message",
+        "unknown result must not be retried automatically",
+        "accepted != peer receipt",
+        "general sends are queued by requestId per account+generation+conversation; same conversation is ordered, different conversations may run in parallel",
+        "when a groupTest policy is configured, private sends are refused at the manager entry",
+        "quote/reply must reference a message in the same account and conversation; a cross-conversation quote is refused before send"
+      ]
+    },
+    "send_group_msg": {
+      "params": {
+        "group_id": "1..12 digit group code",
+        "message": "array of text/reply/face/mface/image segments (v0.3; v0.2 text subset remains valid)",
+        "echo": "string 1..128, idempotency key within the generation"
+      },
+      "successData": {
+        "message_id": "string",
+        "accepted": true,
+        "confirmed": true
+      },
+      "unknownData": {
+        "accepted": "boolean",
+        "confirmed": false
+      },
+      "notes": [
+        "general scope only; groupText capability must be true",
+        "shares the single-in-flight, echo idempotency and native message-id correlation with private text",
+        "native correlation: chatType=2 + group_id + guildId(tag)",
+        "general sends are queued per conversation; the group-test policy checks account/group at the send entry and reserves the shared ledger before host.request",
+        "image files are validated by viridis (PNG/JPEG/GIF/WebP, dimensions, 16 MiB) and staged by Hazel into QQ rich media; GIF uses picType 2000"
+      ]
+    },
+    "get_group_list": {
+      "params": {},
+      "successData": [
+        {
+          "group_id": "string",
+          "group_name": "string"
+        }
+      ],
+      "note": "general scope only; read-only; the kernel consumes the group-service onGroupListUpdate push after getGroupList(true); verified 2026-12-08"
+    },
+    "get_friend_list": {
+      "params": {},
+      "successData": [
+        {
+          "user_id": "number",
+          "nickname": "string",
+          "remark": "string"
+        }
+      ],
+      "note": "general only; read-only; buddy service/listener; real verification 2026-12-08 returned 10 friends"
+    },
+    "get_tasks": {
+      "role": "desktop",
+      "params": {},
+      "successData": {
+        "running": "number",
+        "concurrency": "number",
+        "queued": "number",
+        "tasks": "Task[]"
+      },
+      "note": "available before ready; task states are queued/running/succeeded/failed/unknown/cancelled"
+    },
+    "cancel_task": {
+      "params": {
+        "task_id": "string"
+      },
+      "successData": {
+        "task_id": "string",
+        "cancelled": true
+      },
+      "note": "only queued tasks can be cancelled; an in-flight send is unknown and is never auto-retried",
+      "role": "desktop"
+    },
+    "get_test_budget": {
+      "params": {},
+      "successData": {
+        "group": "Budget|null",
+        "private": "Budget|null",
+        "groupTest": "object|null",
+        "quota": "Budget|null"
+      },
+      "note": "available before ready; snapshots are informational and the send entry still enforces the ledger",
+      "role": "desktop"
+    },
+    "send_poke": {
+      "params": {
+        "user_id": "target QQ UIN",
+        "group_id": "optional group code"
+      },
+      "successData": {
+        "accepted": true,
+        "confirmed": false
+      },
+      "notes": [
+        "uses QQ msgService.sendNudge; not text",
+        "group access policy checks the group; private checks the user",
+        "do not treat interface acceptance as peer delivery"
+      ]
+    },
+    "get_access_policy": {
+      "params": {},
+      "successData": {
+        "enabled": "boolean",
+        "groups": "string[]",
+        "users": "string[]"
+      },
+      "note": "available before ready",
+      "role": "desktop"
+    },
+    "set_access_policy": {
+      "params": {
+        "enabled": "boolean",
+        "groups": "string[]",
+        "users": "string[]"
+      },
+      "successData": {
+        "enabled": "boolean",
+        "groups": "string[]",
+        "users": "string[]",
+        "revoked": "number"
+      },
+      "note": "Saves to configured account policy file before applying at runtime, revokes queued work and rechecks work before host dispatch.",
+      "role": "desktop",
+      "persistence": "ameki supplies a separate accessFile for the selected account; if absent the action is runtime-only."
+    },
+    "get_bridge_info": {
+      "params": {},
+      "role": "desktop",
+      "note": "Loopback port, account, generation, verified readiness, forward bridge count, reverse.state, direct status and automation_paused."
+    },
+    "get_diagnostic_snapshot": {
+      "role": "desktop",
+      "params": { "self_id": "optional expected account for the authenticated manager" },
+      "note": "Read-only diagnosis with bounded, fixed-code timeline, health age, queue counts and protocol proof. Omits content, credentials, sender, conversation ID and raw error details."
+    },
+    "set_bridge_connection": {
+      "role": "desktop",
+      "params": {
+        "mode": "forward|reverse|direct|off",
+        "token": "bridge credential",
+        "port": "loopback HTTP/WS endpoint",
+        "instance": "reverse service identifier",
+        "config": "desktop-only direct backend configuration"
+      },
+      "note": "One active reply backend for the current account generation. Switching revokes queued actions, direct requests and old bridge contexts. Reverse uses loopback OneBot v11. The direct backend replies through the original conversation context and normal dispatch policy."
+    },
+    "probe_direct_backend": {
+      "role": "desktop",
+      "params": {
+        "config": "direct backend configuration"
+      },
+      "note": "Read-only API model catalog, DSH endpoint or authorized read-only API check, or CLI version/login probe."
+    },
+    "cancel_direct_request": {
+      "role": "desktop",
+      "params": {
+        "request_id": "optional direct request identifier; omit to cancel all for this account"
+      },
+      "note": "Aborts work in the direct backend. An already submitted QQ action is never reissued."
+    },
+    "set_bridge_automation": {
+      "role": "desktop",
+      "params": {
+        "paused": "boolean"
+      },
+      "successData": {
+        "paused": "boolean",
+        "revoked": "number"
+      },
+      "note": "Session-scoped. Pausing revokes queued automated writes, fences previous bridge contexts and cancels direct requests. Desktop actions, connectivity and heartbeat continue."
+    },
+    "get_version_info": {
+      "params": {},
+      "successData": {
+        "app_name": "LvDong Relink",
+        "app_version": "lvdong-relink-1.0",
+        "protocol_version": "v11",
+        "feature_version": 10
+      }
+    },
+    "get_image": {
+      "params": {
+        "file": "opaque image file token"
+      },
+      "note": "Returns base64, mime, width, height and expires_at for an allowed received image"
+    },
+    "get_msg": {
+      "params": {
+        "message_id": "decimal string",
+        "group_id": "optional group scope",
+        "user_id": "optional private scope"
+      },
+      "note": "Allowed, unambiguous received message from the bounded current-generation cache"
+    },
+    "relink_reply": {
+      "params": {
+        "context_id": "relink_context emitted by this manager for a received message",
+        "message": "message segments or plain text",
+        "quote": "optional boolean"
+      },
+      "note": "Derives the original conversation; rechecks account, generation and allowlist at dispatch"
+    },
+    "send_msg": {
+      "params": {
+        "message_type": "group or private",
+        "group_id": "for group",
+        "user_id": "for private",
+        "message": "array or plain text"
+      },
+      "note": "Same send dispatcher and allowlist as explicit actions"
+    },
+    "group_poke": {
+      "params": {
+        "group_id": "group in the active account",
+        "user_id": "QQ of group member"
+      },
+      "aliasOf": "send_poke"
+    },
+    "friend_poke": {
+      "params": {
+        "user_id": "friend QQ"
+      },
+      "aliasOf": "send_poke"
+    },
+    "get_command_policy": {
+      "role": "desktop",
+      "params": {},
+      "successData": {
+        "admins": "string[]",
+        "adminOnly": "boolean",
+        "allowMemberAdd": "boolean",
+        "allowMemberLibrary": "boolean"
+      },
+      "note": "available before ready"
+    },
+    "set_command_policy": {
+      "role": "desktop",
+      "params": {
+        "admins": "string[]",
+        "adminOnly": "boolean",
+        "allowMemberAdd": "boolean",
+        "allowMemberLibrary": "boolean"
+      },
+      "successData": {
+        "persisted": "boolean"
+      },
+      "note": "persists to commandFile; updates the local router immediately"
+    }
+  },
+  "capabilities": {
+    "protocol": 2,
+    "mode": [
+      "peer",
+      "general"
+    ],
+    "text": {
+      "send": true,
+      "receive": true,
+      "maxLength": "1..65536 (bytes also capped at 65536)"
+    },
+    "privateText": true,
+    "groupText": "general only (basic text; real group send verified 2026-12-08)",
+    "groupList": "general only (verified 2026-12-08)",
+    "reply": "general only (same-account, same-conversation quote)",
+    "image": "general only (PNG/JPEG/GIF/WebP send, image/GIF receive)",
+    "emoji": false,
+    "poke": "general only (sendNudge; no message id)",
+    "reconnect": false,
+    "friendList": "general only (verified 2026-12-08)",
+    "scheduler": "requestId-idempotent task queue; per-conversation order, cross-conversation parallelism",
+    "media": {
+      "image": {
+        "send": "general",
+        "receive": "general",
+        "gif": "general"
+      },
+      "face": {
+        "send": "general",
+        "receive": "general"
+      },
+      "mface": {
+        "send": "general",
+        "receive": "general"
+      },
+      "reply": {
+        "send": "general",
+        "receive": "general"
+      },
+      "poke": {
+        "send": "general",
+        "receive": "general"
+      }
+    },
+    "face": "general only (QQ faceElement)",
+    "mface": "general only (QQ marketFaceElement)"
+  },
+  "event": {
+    "types": [
+      "message/private/friend",
+      "message/group/normal"
+    ],
+    "fields": {
+      "post_type": "message",
+      "message_type": "private | group",
+      "sub_type": "friend | normal",
+      "self_id": "number",
+      "group_id": "number (group events only; group code)",
+      "user_id": "number (sender; 0 when UID->UIN unresolved)",
+      "sender_uid": "u_...",
+      "message_id": "native receive-side message id string",
+      "message": [
+        {
+          "type": "text",
+          "data": {
+            "text": "string"
+          }
+        }
+      ],
+      "relink_generation": "generation UUID"
+    },
+    "dedupe": "private: 1+peerUid+msgId+senderUid; group: 2+groupId+msgId+senderUid; never text; per generation",
+    "nonText": "not reported as text events while the corresponding capability is false",
+    "peripheral": "Preserves QQ self_id, sender, conversation, message_id (string), notice type and generation. Message events add relink_context; image.file is an opaque resource ID when available."
+  },
+  "errors": {
+    "0": "ok",
+    "1400": "text/target/scope validation failed",
+    "1404": "unsupported action",
+    "1409": "test budget exhausted, duplicate request, or target outside the authorized group test",
+    "1500": "send/host failure or send result unknown",
+    "1501": "timeout or unknown result",
+    "1502": "session unavailable or stale generation",
+    "1503": "echo already used or another send in flight"
+  },
+  "lifecycle": {
+    "states": [
+      "new",
+      "binding",
+      "ready",
+      "closing",
+      "stopped"
+    ],
+    "stopEvidence": [
+      "listenerWithdrawn",
+      "workDrained",
+      "resourcesReturned"
+    ],
+    "restart": "a new generation requires a new session initialization; no automatic reconnect in v2"
+  },
+  "compatibility": {
+    "v1": "hello without protocol/capabilities; peer-fixed markers; message_id only; no relink_generation",
+    "v2": "additive fields above; old clients may ignore them",
+    "qqVersions": {
+      "9.9.37-54395": {
+        "wrapperSha256": "FED532AD58D2404DCEDF2858554E8FA52A5F4E65B271C008D2FACA4011D7D4A2",
+        "status": "verified"
+      }
+    },
+    "unknownVersion": "rejected with detected version/wrapper facts"
+  },
+  "scheduling": {
+    "taskId": "task-<n>",
+    "requestId": "client echo; idempotent within the manager process/generation",
+    "sessionKey": "account+generation+chatType+target",
+    "states": [
+      "queued",
+      "running",
+      "succeeded",
+      "failed",
+      "unknown",
+      "cancelled"
+    ],
+    "rules": [
+      "different conversations may run concurrently up to the manager limit",
+      "one conversation runs strictly in order",
+      "same requestId never executes twice",
+      "same text with a new requestId is a legitimate new message",
+      "unknown results are not retried automatically",
+      "stop cancels queued tasks and fences the generation"
+    ]
+  },
+  "groupTest": {
+    "config": {
+      "group_id": "1..12 digit group",
+      "account": "must equal the manager account",
+      "ledger": "file path",
+      "limit": "1..20"
+    },
+    "policy": "manager send entry requires allowSend, exact account/group, and a ledger reservation before host.request",
+    "ledgerKey": "requestId (same text under a new request is a new message)",
+    "ledgerPathExample": "%APPDATA%/LvDong Relink/group-test-budget.json",
+    "note": "private sends and other groups are refused; unknown outcomes keep their reservation"
+  },
+  "accessPolicy": {
+    "config": {
+      "enabled": "boolean",
+      "groups": "group ids allowed",
+      "users": "private UINs allowed"
+    },
+    "behavior": [
+      "disabled = ordinary mode",
+      "enabled with empty category = deny that category",
+      "inbound events outside the list are dropped before budget/business/broadcast",
+      "outbound text/image/face/mface/reply/poke check the list at the action entry and again inside scheduler.run()",
+      "set_access_policy revokes queued tasks that no longer match"
+    ]
+  },
+  "quota": {
+    "config": {
+      "enabled": "boolean",
+      "limit": "1..1000000",
+      "ledger": "file path"
+    },
+    "behavior": [
+      "optional product quota, default disabled; separate from the 20-message test ledger",
+      "reserved by requestId immediately before host.request; unknown results keep the reservation"
+    ]
+  },
+  "testLedger": {
+    "note": "the historical 20-message real-test authorization is a separate test policy/ledger; not a product total and not hardcoded in the desktop UI"
+  },
+  "segments": {
+    "text": {
+      "data": {
+        "text": "string"
+      }
+    },
+    "reply": {
+      "data": {
+        "message_id": "native message id"
+      }
+    },
+    "face": {
+      "data": {
+        "id": "0..100000"
+      }
+    },
+    "mface": {
+      "data": {
+        "emoji_id": "string",
+        "emoji_package_id": "positive integer",
+        "key": "string",
+        "summary": "string"
+      }
+    },
+    "image": {
+      "data": {
+        "file": "absolute local path; viridis enriches openqq_media",
+        "summary": "string"
+      }
+    }
+  },
+  "bridge": {
+    "endpoints": {
+      "ws": "ws://127.0.0.1:<port>/",
+      "http": "POST http://127.0.0.1:<port>/<action>"
+    },
+    "httpBody": "JSON OneBot params. Optional top-level echo or Idempotency-Key header.",
+    "connection": "Bridge upgrades require a ready kernel generation; during startup the bridge receives HTTP 503 and can reconnect. An accepted bridge receives lifecycle/connect and subsequent heartbeat events with self_id.",
+    "access": "Bridge group/friend lists respect the allowlist. Task frames, task inspection, policy edits and ledger inspection are desktop-only.",
+    "events": "Messages carry both user_id and sender.user_id, with self_id, message_id, generation and conversation identifiers. Unresolved sender IDs stay unresolved.",
+    "sendContext": "Optional self_id/account, relink_generation and relink_context are validated on outgoing actions. relink_reply chooses its target from context_id.",
+    "requestId": "Same echo and same command are idempotent within account, generation and credential role. Reusing it for a different payload or route is rejected. The reverse client preserves object echo; bridge instance scopes internal action correlation; loss of the socket never triggers a resend.",
+    "aliases": [
+      "send_msg",
+      "group_poke",
+      "friend_poke",
+      ".handle_quick_operation (reply only)"
+    ],
+    "media": {
+      "upload": "POST /relink/media (authenticated raw image data) -> media_id, format, size, expires_at; also accepts base64:// on send",
+      "download": "Forward: GET /relink/media/<media_id> with bearer, or get_image({file}) returning base64. Reverse: available bytes go in image.file as base64://; otherwise the validated QQ HTTPS URL when present.",
+      "cache": "10-minute TTL or earlier capacity eviction on the current account/generation. Expired/revoked/unavailable resources return HTTP 404 or OneBot 1404.",
+      "source": "Uses an available native cache file. A validated absolute QQ-origin HTTPS URL can be forwarded as remote; relative/missing URLs remain unavailable until Hazel provides bytes or a usable URL.",
+      "limit": "16 MiB total image bytes per message, 64 MiB session cache, PNG/JPEG/GIF/WebP"
+    }
+  },
+  "localCommands": {
+    "execution": "viridis before bridge/model",
+    "slash": "all messages whose first non-mention text starts / are local; original and arguments are never forwarded; unregistered slash commands are silently consumed",
+    "commands": {
+      "/lvdong": "version/status/backend summary",
+      "/restart": "restart current QQ instance, hold post-command events, skip old backlog, reply after ready",
+      "/xiaobao": "exactly 建构 (original command)",
+      "/xiaobo": "exactly 建构 (v0.8 alias; exact command only)",
+      "/添加": "append one line per non-empty line; name is a controlled library name",
+      "/库": "send all entries in order, chunk to limits",
+      "来点 <name>": "strict full text; random local entry"
+    },
+    "permissions": {
+      "admins": "actual event.user_id",
+      "adminOnly": "for /lvdong,/restart,/xiaobao",
+      "allowMemberAdd": "exception for /添加",
+      "allowMemberLibrary": "exception for /库"
+    },
+    "libraries": "per account + group/private scope under libraryRoot; hash filenames, manifest, lock, atomic append; one entry per line",
+    "reply": "local replies use the normal viridis send entry and count; reply message IDs are not re-ingested"
+  },
+  "at": {
+    "recognition": "native textElement.atType===2 with atUid/atNtUid; at_self only when the target is this account/UID",
+    "eventFields": [
+      "at_self",
+      "mentions",
+      "addressed"
+    ],
+    "priority": "local command before addressed forwarding"
+  },
+  "multiAccount": {
+    "model": "one manager process and one QQ session per account; ameki opens one independent UI process per account",
+    "isolation": "each account has its own access/command policy, bridge/direct generation, media cache, scheduler queue and stop lifecycle",
+    "coordination": "all account instances share coordinationRoot; native group event (conversation,message_id) and eligible local command are atomically claimed by one account",
+    "failure": "stopping or losing one manager does not stop or mutate another account; queued work is cancelled only for that account",
+    "limits": "real acceptance is limited to the two authorized accounts; internal scale is simulated"
+  },
+  "messageTypes": {
+    "markdown": {
+      "receive": true,
+      "send": true,
+      "native": "elementType 14 markdownElement.content",
+      "limit": "64 KiB, valid UTF-16, no NUL",
+      "realQQ": "send path implemented; real-client acceptance pending"
+    },
+    "json": {
+      "receive": true,
+      "send": true,
+      "native": "elementType 10 arkElement.bytesData containing a JSON object/array",
+      "limit": "64 KiB, JSON object/array only",
+      "realQQ": "send path implemented; real-client acceptance pending"
+    },
+    "xml": {
+      "receive": true,
+      "send": true,
+      "native": "elementType 10 arkElement.bytesData raw XML or elementType 12 xmlElement; outgoing uses the Ark slot",
+      "limit": "64 KiB, well-formed, DTD/entity/script rejected",
+      "realQQ": "send path mock-tested; real-client acceptance pending"
+    },
+    "fallback": "invalid or unsupported cards are rejected with an explicit error; no silent conversion to a successful send"
+  }
+}
