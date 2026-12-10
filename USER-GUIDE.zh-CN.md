@@ -6,11 +6,11 @@
 
 | 版本 | 能否正常 QQ 收发 | 用途 |
 | --- | --- | --- |
-| **完整本地正式候选** | 可以；需官方 QQ 客户端和授权账号 | 项目负责人真实环境测试及三条授权普通文字测试使用此版本；当前未公开发行，详见[安全审查与发行范围](SECURITY-RELEASE-SCOPE.md)。 |
+| **完整正式版 `LvDong-Relink-v1.0-Full-win-x64.zip`** | 可以；需官方 QQ 客户端和授权账号 | 项目负责人真实环境测试及三条授权普通文字测试使用此版本；已作为 [v1.0 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) 公开发布。 |
 | **外围预览软件 ZIP** | 不可以；`Hazel` 只有组件说明 | 验证桌面、配置、诊断和 demo；不是完整产品。 |
 | **外围源码 ZIP** | 不可以；只有外围源码 | 用于审阅、构建和学习；不包含 Hazel 核心源码或运行载荷。 |
 
-如果你拿到的是文件名带 `Peripheral-Preview` 的包，第 2、3、4、5、6 节中涉及真实 QQ 会话、自动回复和外部桥闭环的步骤不会完整可用；可以开启开发者区的模拟演示查看界面。需要正常 QQ 收发时，请使用完整正式版；当前完整版未公开发行。详见[功能对照](FEATURE-COMPARISON.md)和[已知限制](KNOWN-ISSUES.md)。
+如果你拿到的是文件名带 `Peripheral-Preview` 的包，第 2、3、4、5、6 节中涉及真实 QQ 会话、自动回复和外部桥闭环的步骤不会完整可用；可以开启开发者区的模拟演示查看界面。需要正常 QQ 收发时，请下载 `LvDong-Relink-v1.0-Full-win-x64.zip`，详见[功能对照](FEATURE-COMPARISON.md)和[已知限制](KNOWN-ISSUES.md)。
 
 ## 1. 软件介绍与架构
 
@@ -31,9 +31,9 @@ QQNT 客户端 → Hazel（接入/会话）→ Viridis（规则/队列/后端）
 | 项目 | 要求 |
 | --- | --- |
 | 操作系统 | Windows 10/11 x64；建议完整解压到有写权限的本地目录，不要从 ZIP 预览窗口直接运行。 |
-| 官方 QQ | 使用腾讯官方 QQNT 客户端；完整候选需要用户自行安装并登录。客户端版本、账号和权限由用户负责。 |
+| 官方 QQ | 使用腾讯官方 QQNT 客户端；完整正式版需要用户自行安装并登录。客户端版本、账号和权限由用户负责。 |
 | .NET | .NET Framework 4.8（Windows 系统组件，不随包）。 |
-| Node.js | 外围预览和完整候选包内都带便携 Node.js 26.13.0；不需另装。 |
+| Node.js | 完整正式版和外围预览包内都带便携 Node.js 26.13.0；不需另装。 |
 | WebView2 | SDK DLL/加载器随包；内嵌第三方控制台需要 WebView2 Evergreen Runtime。 |
 | 外部软件 | QQBridge、AstrBot、Codex、Claude Code、DSH 等均单独安装，按各自文档和许可使用。 |
 | QQ 兼容性 | 已验证范围以 [KNOWN-ISSUES](KNOWN-ISSUES.md) 为准；不要假设所有 QQ 版本和所有系统状态都兼容。 |
@@ -42,7 +42,7 @@ QQNT 客户端 → Hazel（接入/会话）→ Viridis（规则/队列/后端）
 
 ## 3. 下载、解压与首次启动
 
-1. 下载完整 ZIP 后先校验 SHA-256（见发行资料的 `SHA256SUMS.txt`）。
+1. 从 [v1.0 Release](https://github.com/chernobyledk/LvDong-Relink/releases/tag/v1.0) 下载 `LvDong-Relink-v1.0-Full-win-x64.zip`，先校验 SHA-256（见 Release 的 `SHA256SUMS.txt`）。
 2. 解压到新目录。根目录应包含：
    - `LvDong Relink.exe`
    - `Hazel/`
@@ -53,7 +53,7 @@ QQNT 客户端 → Hazel（接入/会话）→ Viridis（规则/队列/后端）
 5. 在「常用设置」选择官方 `QQ.exe`；在「账号中心」刷新或填写你有权使用的账号。
 6. 关闭窗口默认可能收进托盘；要完全退出，使用「当前账号设置 → 退出软件」或托盘菜单的「完全退出」。
 
-首次运行建议在独立测试目录和可恢复的测试账号上进行。完整候选的正常模式会启动受控 QQ 实例；同一账号已有登录实例时，先正常退出该实例，再启动托管。
+首次运行建议在独立测试目录和可恢复的测试账号上进行。完整正式版的正常模式会启动受控 QQ 实例；同一账号已有登录实例时，先正常退出该实例，再启动托管。
 
 ## 4. 界面与多账号管理
 
@@ -135,7 +135,7 @@ QQBridge 是外部桥接软件，本体**不随 LvDong Relink 发行**。本教�
 
 ## 9. 消息类型、命令与管理员
 
-完整候选支持或有适配入口的类型：
+完整正式版支持或有适配入口的类型：
 
 - 普通文字、原生 @、引用回复。
 - 图片/GIF、QQ 表情、表情包、拍一拍。
@@ -182,7 +182,7 @@ QQBridge 是外部桥接软件，本体**不随 LvDong Relink 发行**。本教�
 
 ## 12. 常见问题与兼容性
 
-**启动提示缺少 Hazel 或组件缺失。** 你可能拿到外围预览包；预览没有 Hazel 运行件，不能正常 QQ 托管。完整候选应包含 `Hazel/bin/relink-launch.exe` 和 `relink-bootstrap.dll`。重新完整解压，不要只复制 EXE。
+**启动提示缺少 Hazel 或组件缺失。** 你可能拿到外围预览包；预览没有 Hazel 运行件，不能正常 QQ 托管。完整正式版应包含 `Hazel/bin/relink-launch.exe` 和 `relink-bootstrap.dll`。重新完整解压，不要只复制 EXE。
 
 **账号启动失败或提示已有登录实例。** 同一账号已有 QQ 实例时，先正常退出该实例，再启动托管；不要用强制结束其他账号实例来“清理”。核对 `QQ.exe` 路径和账号。
 

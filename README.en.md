@@ -6,7 +6,7 @@ LvDong Relink is a modular Windows QQNT client-integration and bot ecosystem fra
 
 It is an independent third-party project, not affiliated with Tencent. It is not a SnowLuma fork, rebranded branch, thin wrapper or direct port; SnowLuma was an important early technical reference. The project implements client integration and protocol adaptation, not the complete Tencent QQ network protocol.
 
-> **Current release scope:** only the peripheral preview and peripheral source are public. The complete release and Hazel runtime are not yet published. Authorization scope and current status are centralized in [Security and release scope](SECURITY-RELEASE-SCOPE.md). The preview cannot substitute for the complete release.
+> **Release status:** the complete LvDong Relink v1.0 is published as `LvDong-Relink-v1.0-Full-win-x64.zip`, containing the Hazel native-host runtime, Viridis and Ameki. QQBridge itself is not bundled. The peripheral preview and peripheral source remain separate; the preview lacks the Hazel runtime and is not a substitute for the complete release. Hazel is published only as a compiled runtime; its source and payload-generation material remain private. Ivy Relink and the private research archive remain permanently private.
 
 ## Architecture
 
@@ -24,7 +24,7 @@ QQNT client → Hazel native host → Viridis manager(s) → Ameki desktop
 
 ## Public scope
 
-| Capability | Complete local candidate | Peripheral preview | Peripheral source |
+| Capability | Complete release (v1.0) | Peripheral preview | Peripheral source |
 | --- | --- | --- | --- |
 | Hazel native host | Yes | No | No |
 | Normal QQ hosting/messaging | Yes, three authorized text tests | No | No |
@@ -34,6 +34,7 @@ QQNT client → Hazel native host → Viridis manager(s) → Ameki desktop
 | UIA backup mode | Entry point | Entry point | Source |
 | Diagnostics/export | Yes | Demo/read-only | Source |
 | Public code | Core closed; periphery MIT | Peripheral files | MIT periphery |
+| Public runtime | `LvDong-Relink-v1.0-Full-win-x64.zip` | Preview only, no Hazel | None |
 
 ## Status
 
@@ -45,6 +46,6 @@ Special thanks to the **SnowLuma** developers and contributors. Early research s
 
 ## License
 
-Peripheral self-developed code is MIT-licensed. The Hazel core, third-party components, QQ/QQNT trademarks and brand assets are not covered by MIT. QQBridge is not bundled and its upstream license applies. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).
+Peripheral self-developed code is MIT-licensed. The Hazel core, third-party components, QQ/QQNT trademarks and brand assets are not covered by MIT. QQBridge is not bundled and its upstream license applies. Hazel is distributed only as a compiled runtime; its source, payload-generation material and private research remain private. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md).
 
 [中文 README](README.md) · [中文教程](USER-GUIDE.zh-CN.md) · [Feature comparison](FEATURE-COMPARISON.md)
